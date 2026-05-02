@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Richard Acosta — Soluciones Digitales que Impulsan Negocios</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="Favicon.png" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg:       #07090D;
+      --bg2:      #0D1117;
+      --bg3:      #111827;
+      --card:     rgba(255,255,255,.038);
+      --border:   rgba(255,255,255,.07);
+      --border2:  rgba(255,255,255,.14);
+      --teal:     #00D4B4;
+      --teal-dim: rgba(0,212,180,.1);
+      --teal-glow:rgba(0,212,180,.22);
+      --white:    #F0F6FC;
+      --muted:    #7D8590;
+      --muted2:   #4A5568;
+      --green:    #3FB950;
+      --red:      #f85149;
+      --font-h:   'Syne', sans-serif;
+      --font-b:   'Plus Jakarta Sans', sans-serif;
+      --font-m:   'JetBrains Mono', monospace;
+      --ease:     cubic-bezier(.16,1,.3,1);
+      --r:        12px;
+    }
+
+    /* ─── RESET ───────────────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; scroll-behavior:smooth; }
+    body { font-family:var(--font-b); background:var(--bg); color:var(--white); overflow-x:hidden; }
+
+    /* Grid texture */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+      background-size:60px 60px;
+    }
+
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--teal); border-radius:2px; }
+
+    /* ─── LOADER ─────────────────────────────────────────────── */
+    #loader {
+      position:fixed; inset:0; background:var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      z-index:10000; transition:opacity .8s ease,visibility .8s;
+    }
+    #loader.hide { opacity:0; visibility:hidden; }
+    .loader-text {
+      font-family:var(--font-m); font-size:clamp(1.5rem,4vw,2.8rem);
+      color:var(--white); overflow:hidden; white-space:nowrap;
+      border-right:3px solid var(--teal);
+      animation:typeLoader 1.6s steps(13) forwards, blinkTeal .75s step-end infinite;
+    }
+    @keyframes typeLoader { from{width:0} to{width:100%} }
+    @keyframes blinkTeal  { 50%{border-color:transparent} }
+
+    /* ─── PARTICLES ──────────────────────────────────────────── */
+    .particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .particle {
+      position:absolute; border-radius:50%; opacity:.15;
+      background:var(--teal); animation:floatP linear infinite;
+    }
+    @keyframes floatP {
+      0%   { transform:translateY(100vh); opacity:0; }
+      10%  { opacity:.12; }
+      90%  { opacity:.12; }
+      100% { transform:translateY(-100px); opacity:0; }
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    header {
+      background:rgba(7,9,13,.88); position:sticky; top:0; z-index:100;
+      border-bottom:1px solid var(--border); backdrop-filter:blur(14px);
+    }
+    .page-header {
+      max-width:1300px; margin:0 auto; padding:1rem 4rem;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .logo a {
+      font-family:var(--font-h); font-size:1.4rem; font-weight:800;
+      color:var(--white); text-decoration:none; letter-spacing:-1px;
+      opacity:0; animation:fadeDown .6s var(--ease) .2s forwards;
+    }
+    .logo a span { color:var(--teal); }
+    nav ul { display:flex; gap:.4rem; list-style:none; }
+    nav ul li a {
+      display:inline-block; padding:.35rem 1rem;
+      color:var(--muted); text-decoration:none; font-size:.9rem;
+      font-weight:500; border-radius:40px; transition:all .25s;
+      opacity:0; animation:fadeUp .4s var(--ease) forwards;
+      animation-delay:calc(.08s * var(--navAni));
+    }
+    nav ul li a:hover, nav ul li a.active {
+      background:rgba(0,212,180,.08); color:var(--teal);
+    }
+    .menu-icon { display:none; font-size:1.5rem; color:var(--white); cursor:pointer; }
+
+    /* ─── REVEAL ─────────────────────────────────────────────── */
+    .reveal       { opacity:0; transform:translateY(40px);  transition:opacity .7s var(--ease),transform .7s var(--ease); }
+    .reveal-left  { opacity:0; transform:translateX(-60px); transition:opacity .7s var(--ease),transform .7s var(--ease); }
+    .reveal-right { opacity:0; transform:translateX(60px);  transition:opacity .7s var(--ease),transform .7s var(--ease); }
+    .reveal.visible, .reveal-left.visible, .reveal-right.visible { opacity:1; transform:none; }
+
+    /* ─── SECTION HELPERS ────────────────────────────────────── */
+    .section-tag {
+      font-family:var(--font-m); font-size:.7rem; letter-spacing:4px;
+      text-transform:uppercase; color:var(--teal);
+      margin-bottom:.8rem; display:flex; align-items:center; gap:.5rem;
+    }
+    .section-tag::before { content:'//'; opacity:.4; }
+    .section-title {
+      font-family:var(--font-h); font-size:clamp(2rem,5vw,3.4rem);
+      font-weight:800; line-height:1.05; letter-spacing:-1.5px; margin-bottom:1.2rem;
+    }
+    .section-sub {
+      font-size:1.05rem; color:var(--muted); line-height:1.75; max-width:620px;
+    }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  HERO                                                       */
+    /* ─────────────────────────────────────────────────────────── */
+    #home {
+      position:relative; z-index:1; overflow:hidden;
+      background:linear-gradient(145deg,var(--bg2) 55%,var(--bg) 55%);
+    }
+    #home::after {
+      content:''; position:absolute;
+      width:600px; height:600px; border-radius:50%;
+      background:radial-gradient(circle,rgba(0,212,180,.07) 0%,transparent 70%);
+      top:0; right:80px; pointer-events:none;
+    }
+    .hero-inner {
+      max-width:1300px; margin:0 auto; padding:7rem 4rem;
+      display:grid; grid-template-columns:1fr 380px;
+      gap:4rem; align-items:center; position:relative; z-index:1;
+    }
+
+    /* badges row */
+    .hero-badges { display:flex; gap:.7rem; flex-wrap:wrap; margin-bottom:1.8rem; animation:fadeDown .6s var(--ease) .5s both; }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:rgba(0,212,180,.08); border:1px solid rgba(0,212,180,.2);
+      border-radius:40px; padding:.32rem 1rem;
+      font-size:.78rem; font-weight:600; color:var(--teal);
+    }
+    .hero-badge .dot {
+      width:7px; height:7px; background:var(--green);
+      border-radius:50%; animation:pulse 1.5s ease infinite;
+    }
+    .hero-badge.neutral { background:rgba(255,255,255,.04); border-color:var(--border2); color:var(--muted); }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.6)} }
+
+    .hero-eyebrow {
+      font-family:var(--font-m); font-size:.78rem; letter-spacing:3px;
+      text-transform:uppercase; color:var(--teal); margin-bottom:.8rem;
+      animation:fadeDown .6s var(--ease) .65s both;
+    }
+    .hero-name {
+      font-family:var(--font-h); font-size:clamp(2.6rem,6vw,5rem);
+      font-weight:800; color:var(--white); line-height:1.02;
+      letter-spacing:-2px; margin-bottom:1rem;
+      animation:fadeLeft .8s var(--ease) .8s both;
+    }
+    .hero-name em { font-style:normal; color:var(--teal); }
+    .hero-typed {
+      font-family:var(--font-m); font-size:1rem; color:var(--muted);
+      margin-bottom:2rem; min-height:1.5em;
+      animation:fadeLeft .8s var(--ease) 1s both;
+    }
+    .typed-cursor { display:inline-block; border-right:2px solid var(--teal); animation:blinkTeal .7s step-end infinite; }
+
+    .hero-copy {
+      font-size:1.05rem; color:var(--muted); line-height:1.8;
+      margin-bottom:2.2rem; max-width:520px;
+      animation:fadeUp .8s var(--ease) 1.1s both;
+    }
+    .hero-copy strong { color:var(--white); font-weight:600; }
+
+    .hero-actions { display:flex; gap:1rem; flex-wrap:wrap; animation:fadeUp .8s var(--ease) 1.25s both; }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:var(--teal); color:#000; padding:.85rem 2rem;
+      border-radius:8px; text-decoration:none; font-weight:700;
+      font-size:.95rem; border:2px solid var(--teal); transition:all .3s;
+    }
+    .btn-primary:hover { opacity:.85; transform:translateY(-2px); box-shadow:0 12px 30px var(--teal-glow); }
+    .btn-outline {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:transparent; color:var(--white); padding:.85rem 2rem;
+      border-radius:8px; text-decoration:none; font-weight:500;
+      font-size:.95rem; border:1.5px solid var(--border2); transition:all .3s;
+    }
+    .btn-outline:hover { border-color:var(--teal); color:var(--teal); background:var(--teal-dim); }
+
+    .hero-social { display:flex; gap:.9rem; margin-top:2.2rem; animation:fadeUp .8s var(--ease) 1.4s both; }
+    .hero-social a {
+      display:grid; place-items:center; width:42px; height:42px;
+      border-radius:9px; border:1px solid var(--border);
+      color:var(--muted); font-size:1.2rem; text-decoration:none; transition:all .3s;
+    }
+    .hero-social a:hover { background:var(--teal-dim); border-color:rgba(0,212,180,.3); color:var(--teal); transform:translateY(-3px); }
+
+    /* Hero image */
+    .hero-img-wrap { position:relative; animation:fadeRight .9s var(--ease) .8s both; }
+    .hero-img-wrap::before {
+      content:''; position:absolute; inset:-12px; border-radius:50%;
+      border:1px dashed rgba(0,212,180,.25); animation:spin 20s linear infinite;
+    }
+    .hero-img-wrap::after {
+      content:''; position:absolute; inset:-28px; border-radius:50%;
+      border:1px dashed rgba(0,212,180,.1); animation:spin 30s linear infinite reverse;
+    }
+    @keyframes spin { to{ transform:rotate(360deg); } }
+    .hero-img-wrap img {
+      width:100%; border-radius:50%; display:block;
+      filter:grayscale(12%);
+      box-shadow:0 0 0 1px rgba(0,212,180,.12),0 30px 80px rgba(0,0,0,.6);
+      position:relative; z-index:1;
+    }
+    .hero-img-tag {
+      position:absolute; bottom:20px; left:-30px;
+      background:var(--bg2); color:var(--white);
+      border:1px solid var(--border2); padding:.6rem 1rem;
+      border-radius:10px; font-size:.8rem; font-weight:600;
+      box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:2;
+      display:flex; align-items:center; gap:.5rem;
+      animation:float 3s ease infinite;
+    }
+    .hero-img-tag i { color:var(--teal); }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  TRUST BAR                                                  */
+    /* ─────────────────────────────────────────────────────────── */
+    .trust-bar {
+      background:var(--bg2); border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      padding:1.8rem 4rem; position:relative; z-index:1;
+    }
+    .trust-inner {
+      max-width:1300px; margin:0 auto;
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:1rem; align-items:center;
+    }
+    .trust-item {
+      display:flex; flex-direction:column; align-items:center;
+      text-align:center; gap:.25rem; padding:1rem;
+    }
+    .trust-item .trust-num {
+      font-family:var(--font-h); font-size:2.2rem; font-weight:800; color:var(--teal);
+    }
+    .trust-item .trust-lbl {
+      font-size:.78rem; color:var(--muted); font-weight:500; line-height:1.4;
+    }
+    .trust-divider {
+      width:1px; height:50px; background:var(--border); justify-self:center;
+    }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  SERVICES                                                   */
+    /* ─────────────────────────────────────────────────────────── */
+    #services {
+      max-width:1300px; margin:0 auto; padding:7rem 4rem;
+    }
+    .services-header { max-width:600px; margin-bottom:3.5rem; }
+    .services-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:1.2rem;
+    }
+    .service-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--r); padding:2rem; position:relative;
+      overflow:hidden; transition:all .35s var(--ease);
+    }
+    .service-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:var(--teal); transform:scaleX(0); transform-origin:left;
+      transition:transform .4s var(--ease);
+    }
+    .service-card:hover::before { transform:scaleX(1); }
+    .service-card:hover { background:rgba(255,255,255,.055); transform:translateY(-5px); border-color:var(--border2); }
+    .service-icon {
+      width:48px; height:48px; background:var(--teal-dim);
+      border:1px solid rgba(0,212,180,.2); border-radius:10px;
+      display:grid; place-items:center; font-size:1.4rem; margin-bottom:1.5rem;
+    }
+    .service-icon i { color:var(--teal); }
+    .service-title {
+      font-family:var(--font-h); font-size:1.15rem; font-weight:700;
+      color:var(--white); margin-bottom:.7rem;
+    }
+    .service-desc { font-size:.9rem; color:var(--muted); line-height:1.7; }
+    .service-tags { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.2rem; }
+    .service-tag {
+      background:rgba(0,212,180,.06); border:1px solid rgba(0,212,180,.15);
+      color:var(--teal); padding:.18rem .7rem; border-radius:4px;
+      font-size:.7rem; font-family:var(--font-m);
+    }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  PROJECTS                                                   */
+    /* ─────────────────────────────────────────────────────────── */
+    #projects {
+      background:var(--bg2); max-width:100%; padding:0;
+    }
+    .projects-inner {
+      max-width:1300px; margin:0 auto; padding:7rem 4rem;
+    }
+    .projects-header {
+      display:flex; justify-content:space-between; align-items:flex-end;
+      gap:2rem; margin-bottom:3rem; flex-wrap:wrap;
+    }
+
+    .portfolio-filter { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .filter-btn {
+      padding:.35rem 1.1rem; border-radius:6px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--muted); font-size:.82rem; font-weight:500;
+      cursor:pointer; transition:all .2s; font-family:var(--font-b);
+    }
+    .filter-btn.active, .filter-btn:hover { background:var(--teal); color:#000; border-color:var(--teal); }
+
+    .portfolio-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+      gap:1.25rem;
+    }
+    .project-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--r); overflow:hidden; transition:all .3s var(--ease);
+    }
+    .project-card:hover { transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,.4); border-color:var(--border2); }
+
+    .project-thumb {
+      aspect-ratio:16/9; overflow:hidden; position:relative;
+      background:var(--bg3);
+    }
+    .project-thumb img {
+      width:100%; height:100%; object-fit:cover;
+      position:absolute; top:0; left:0;
+      transition:transform .5s var(--ease);
+    }
+    .project-card:hover .project-thumb img { transform:scale(1.05); }
+    .project-overlay {
+      position:absolute; inset:0; background:rgba(7,9,13,.82);
+      display:flex; align-items:center; justify-content:center;
+      gap:1rem; opacity:0; transition:opacity .3s;
+    }
+    .project-card:hover .project-overlay { opacity:1; }
+    .overlay-btn {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.5rem 1.1rem; border-radius:6px; text-decoration:none;
+      font-size:.83rem; font-weight:600;
+      border:1px solid var(--white); color:var(--white); transition:all .2s;
+    }
+    .overlay-btn:hover { background:var(--teal); border-color:var(--teal); color:#000; }
+
+    .project-info { padding:1.4rem; }
+    .project-result {
+      display:inline-flex; align-items:center; gap:.4rem;
+      background:rgba(63,185,80,.08); border:1px solid rgba(63,185,80,.2);
+      color:var(--green); padding:.25rem .8rem; border-radius:20px;
+      font-size:.72rem; font-family:var(--font-m); margin-bottom:.8rem;
+    }
+    .project-tag { font-family:var(--font-m); font-size:.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--teal); }
+    .project-title { font-family:var(--font-h); font-size:1.1rem; font-weight:700; color:var(--white); margin:.3rem 0 .5rem; }
+    .project-desc { font-size:.86rem; color:var(--muted); line-height:1.65; }
+    .project-tech { display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap; }
+    .tech-tag {
+      background:rgba(0,212,180,.06); border:1px solid rgba(0,212,180,.15);
+      color:var(--teal); padding:.18rem .65rem; border-radius:4px;
+      font-size:.72rem; font-family:var(--font-m);
+    }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  SKILLS                                                     */
+    /* ─────────────────────────────────────────────────────────── */
+    #skills { max-width:1300px; margin:0 auto; padding:7rem 4rem; }
+    .skills-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+      gap:1.2rem; margin-top:3rem;
+    }
+    .skill-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--r); padding:1.5rem; transition:all .3s var(--ease);
+      position:relative; overflow:hidden;
+    }
+    .skill-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:var(--teal); transform:scaleX(0); transform-origin:left;
+      transition:transform .4s var(--ease);
+    }
+    .skill-card:hover::before { transform:scaleX(1); }
+    .skill-card:hover { background:rgba(255,255,255,.055); transform:translateY(-4px); border-color:var(--border2); }
+    .skill-icon-img { width:42px; height:42px; object-fit:contain; display:block; }
+    .skill-icons { display:flex; gap:.7rem; align-items:center; margin-bottom:.8rem; }
+    .skill-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+    .skill-name { font-weight:600; color:var(--white); font-size:.95rem; }
+    .skill-pct { font-family:var(--font-m); font-size:.78rem; color:var(--teal); }
+    .skill-bar { height:3px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden; }
+    .skill-fill {
+      height:100%; background:linear-gradient(90deg,var(--teal),rgba(0,212,180,.5));
+      border-radius:2px; width:0; transition:width 1.2s var(--ease);
+    }
+    .tools-row { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:3rem; }
+    .tools-label {
+      font-family:var(--font-m); font-size:.7rem; letter-spacing:3px;
+      text-transform:uppercase; color:var(--muted); width:100%;
+    }
+    .tool-chip {
+      background:rgba(255,255,255,.03); border:1px solid var(--border);
+      color:var(--muted); padding:.3rem .9rem; border-radius:6px;
+      font-size:.8rem; font-family:var(--font-m); transition:all .2s; cursor:default;
+    }
+    .tool-chip:hover { background:var(--teal-dim); border-color:rgba(0,212,180,.25); color:var(--teal); }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  ABOUT                                                      */
+    /* ─────────────────────────────────────────────────────────── */
+    #about { background:var(--bg2); max-width:100%; padding:0; }
+    .about-inner { max-width:1300px; margin:0 auto; padding:7rem 4rem; }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; }
+    .about-img-wrap { position:relative; }
+    .about-img-wrap img { width:100%; border-radius:6px; display:block; filter:grayscale(10%); }
+    .about-img-wrap::before {
+      content:''; position:absolute; top:20px; left:20px; right:-20px; bottom:-20px;
+      border:1px solid rgba(0,212,180,.25); border-radius:6px; z-index:-1;
+    }
+    .about-stats { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; }
+    .stat-box {
+      background:var(--card); border:1px solid var(--border);
+      padding:1.2rem; border-radius:10px; transition:border-color .2s;
+    }
+    .stat-box:hover { border-color:rgba(0,212,180,.25); }
+    .stat-box .num { font-family:var(--font-h); font-size:2rem; font-weight:800; color:var(--teal); display:block; }
+    .stat-box .lbl { font-size:.78rem; color:var(--muted); margin-top:.2rem; }
+    .about-text p { font-size:1rem; line-height:1.8; color:var(--muted); margin-bottom:1rem; }
+    .about-text p strong { color:var(--white); font-weight:600; }
+    .about-info { display:grid; grid-template-columns:1fr 1fr; gap:.7rem 2rem; margin:1.5rem 0; }
+    .info-item { display:flex; flex-direction:column; gap:.1rem; }
+    .info-item .key { font-family:var(--font-m); font-size:.68rem; text-transform:uppercase; letter-spacing:2px; color:var(--muted2); }
+    .info-item .val { font-size:.93rem; font-weight:600; color:var(--white); }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  CONTACT                                                    */
+    /* ─────────────────────────────────────────────────────────── */
+    #contact { max-width:1300px; margin:0 auto; padding:7rem 4rem; }
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:start; }
+    .contact-info p { font-size:1rem; color:var(--muted); line-height:1.8; margin-bottom:2rem; }
+    .contact-links { display:flex; flex-direction:column; gap:.7rem; }
+    .contact-link {
+      display:flex; align-items:center; gap:1rem; text-decoration:none;
+      padding:.9rem 1.1rem; background:var(--card);
+      border:1px solid var(--border); border-radius:10px;
+      color:var(--white); font-weight:500; transition:all .25s;
+    }
+    .contact-link:hover { border-color:var(--teal); background:var(--teal-dim); transform:translateX(4px); }
+    .contact-link i { font-size:1.2rem; color:var(--teal); }
+    .contact-form { display:flex; flex-direction:column; gap:1rem; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .form-group { display:flex; flex-direction:column; gap:.4rem; }
+    .form-group label {
+      font-family:var(--font-m); font-size:.7rem; font-weight:500;
+      letter-spacing:1px; text-transform:uppercase; color:var(--muted);
+    }
+    .form-group input, .form-group textarea {
+      padding:.82rem 1rem; background:rgba(255,255,255,.03);
+      border:1px solid var(--border); border-radius:8px;
+      font-family:var(--font-b); font-size:.92rem;
+      color:var(--white); resize:none; outline:none; transition:border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color:var(--teal); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color:var(--muted2); }
+    .form-submit {
+      padding:.9rem; background:var(--teal); color:#000; border:none;
+      border-radius:8px; font-size:1rem; font-weight:700;
+      font-family:var(--font-b); cursor:pointer; transition:all .25s;
+      display:flex; align-items:center; justify-content:center; gap:.5rem;
+    }
+    .form-submit:hover { opacity:.85; transform:translateY(-2px); box-shadow:0 10px 30px var(--teal-glow); }
+
+    /* ─────────────────────────────────────────────────────────── */
+    /*  FOOTER                                                     */
+    /* ─────────────────────────────────────────────────────────── */
+    footer {
+      background:var(--bg2); border-top:1px solid var(--border);
+      padding:2.5rem 4rem; display:flex; justify-content:space-between;
+      align-items:center; flex-wrap:wrap; gap:1rem;
+    }
+    .footer-logo { font-family:var(--font-h); font-size:1.2rem; font-weight:800; color:var(--white); letter-spacing:-.5px; }
+    .footer-logo span { color:var(--teal); }
+    .footer-copy { font-size:.82rem; color:var(--muted); flex:1; text-align:center; }
+    .footer-social { display:flex; gap:.5rem; }
+    .footer-social a {
+      display:grid; place-items:center; width:34px; height:34px;
+      border-radius:7px; border:1px solid var(--border);
+      color:var(--muted); font-size:1rem; text-decoration:none; transition:all .2s;
+    }
+    .footer-social a:hover { background:var(--teal-dim); border-color:rgba(0,212,180,.25); color:var(--teal); }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────────── */
+    @keyframes fadeDown  { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none} }
+    @keyframes fadeUp    { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:none} }
+    @keyframes fadeLeft  { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:none} }
+    @keyframes fadeRight { from{opacity:0;transform:translateX(30px)}  to{opacity:1;transform:none} }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media(max-width:1024px) {
+      .hero-inner, #services, #skills, #contact, .projects-inner, .about-inner { padding-left:2.5rem; padding-right:2.5rem; }
+      footer { padding-left:2.5rem; padding-right:2.5rem; }
+      .page-header { padding-left:2.5rem; padding-right:2.5rem; }
+      .about-grid, .contact-grid { gap:3rem; }
+      .trust-inner { grid-template-columns:repeat(2,1fr); }
+      .trust-divider { display:none; }
+    }
+    @media(max-width:768px) {
+      .hero-inner { grid-template-columns:1fr; text-align:center; }
+      .hero-img-wrap { order:-1; width:200px; margin:0 auto; }
+      .hero-actions, .hero-social, .hero-badges { justify-content:center; }
+      .about-grid, .contact-grid { grid-template-columns:1fr; }
+      .about-img-wrap { display:none; }
+      .form-row { grid-template-columns:1fr; }
+      .portfolio-grid { grid-template-columns:1fr; }
+      #services, #skills, #contact, .about-inner, .projects-inner { padding:4rem 1.5rem; }
+      .page-header { padding:1rem 1.5rem; }
+      footer { padding:2rem 1.5rem; flex-direction:column; text-align:center; }
+      nav ul { display:none; }
+      nav ul.open {
+        display:flex; flex-direction:column; position:absolute;
+        top:100%; left:0; right:0; background:rgba(7,9,13,.97);
+        border-bottom:1px solid var(--border); padding:1rem;
+        z-index:99; backdrop-filter:blur(12px);
+      }
+      .menu-icon { display:block; }
+      .projects-header { flex-direction:column; align-items:flex-start; }
+      .trust-bar { padding:1.5rem; }
+      .trust-inner { grid-template-columns:1fr 1fr; }
+      .hero-inner { padding:5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader"><span class="loader-text">Richard.Dev</span></div>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════ -->
+<header>
+  <div class="page-header">
+    <div class="logo">
+      <a href="#home">Richard<span>.dev</span></a>
+    </div>
+    <nav>
+      <span class="menu-icon" id="menuIcon"><i class='bx bx-menu'></i></span>
+      <ul id="navMenu">
+        <li><a href="#home"     class="active" style="--navAni:1">Inicio</a></li>
+        <li><a href="#services"                style="--navAni:2">Servicios</a></li>
+        <li><a href="#projects"                style="--navAni:3">Proyectos</a></li>
+        <li><a href="#skills"                  style="--navAni:4">Skills</a></li>
+        <li><a href="#about"                   style="--navAni:5">Sobre mí</a></li>
+        <li><a href="#contact"                 style="--navAni:6">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════ -->
+<section id="home">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badges">
+        <span class="hero-badge"><span class="dot"></span> Disponible para proyectos</span>
+        <span class="hero-badge neutral"><i class='bx bx-map-pin' style="font-size:.9rem"></i> La Habana · Remote</span>
+      </div>
+      <p class="hero-eyebrow">Desarrollo estratégico para marcas y negocios</p>
+      <h1 class="hero-name">Convierto ideas en <em>experiencias</em> que generan resultados.</h1>
+      <p class="hero-typed" id="typedText"><span class="typed-cursor"></span></p>
+      <p class="hero-copy">
+        Diseño y desarrollo soluciones web <strong>escalables, rápidas y enfocadas en crecimiento real</strong>.
+        Desde landing pages que convierten hasta plataformas full-stack listas para producción.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary"><i class='bx bx-send'></i> Solicitar propuesta</a>
+        <a href="#projects" class="btn-outline"><i class='bx bx-briefcase'></i> Ver proyectos</a>
+      </div>
+      <div class="hero-social">
+        <a href="https://github.com/DarkCrow653"                                    target="_blank" title="GitHub"><i class='bx bxl-github'></i></a>
+        <a href="https://www.linkedin.com/in/richard-acosta-485152404/"             target="_blank" title="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+        <a href="https://x.com/codingcrow653"                                       target="_blank" title="X / Twitter"><i class='bx bxl-twitter'></i></a>
+        <a href="https://www.instagram.com/codingcrow653/"                          target="_blank" title="Instagram"><i class='bx bxl-instagram'></i></a>
+        <a href="https://www.facebook.com/codingcrow653"                            target="_blank" title="Facebook"><i class='bx bxl-facebook'></i></a>
+        <a href="https://wa.me/+5353169943"                                         target="_blank" title="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
+      </div>
+    </div>
+    <div class="hero-img-wrap">
+      <img src="img_3.png" alt="Richard Acosta" />
+      <div class="hero-img-tag"><i class='bx bx-code-alt'></i> Full Stack Dev</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRUST BAR ═════════════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item reveal">
+      <span class="trust-num">12+</span>
+      <span class="trust-lbl">Proyectos entregados</span>
+    </div>
+    <div class="trust-item reveal" style="transition-delay:.1s">
+      <span class="trust-num">10+</span>
+      <span class="trust-lbl">Clientes satisfechos</span>
+    </div>
+    <div class="trust-item reveal" style="transition-delay:.2s">
+      <span class="trust-num">100%</span>
+      <span class="trust-lbl">Proyectos en producción</span>
+    </div>
+    <div class="trust-item reveal" style="transition-delay:.3s">
+      <span class="trust-num">2026</span>
+      <span class="trust-lbl">Stack siempre actualizado</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SERVICES ══════════════════════════════════════════════════ -->
+<section id="services">
+  <div class="services-header">
+    <span class="section-tag reveal">Servicios</span>
+    <h2 class="section-title reveal">Lo que puedo construir<br>para tu negocio</h2>
+    <p class="section-sub reveal">No solo escribo código — resuelvo problemas de negocio con tecnología. Cada proyecto tiene un objetivo claro: ayudarte a vender, posicionarte o escalar.</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class='bx bx-window-alt'></i></div>
+      <h3 class="service-title">Landing Pages & Sitios Corporativos</h3>
+      <p class="service-desc">Páginas diseñadas para convertir visitantes en clientes. Rápidas, responsivas y con un diseño que transmite credibilidad desde el primer segundo.</p>
+      <div class="service-tags">
+        <span class="service-tag">HTML/CSS</span>
+        <span class="service-tag">Vanilla JS</span>
+        <span class="service-tag">Diseño editorial</span>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.1s">
+      <div class="service-icon"><i class='bx bx-server'></i></div>
+      <h3 class="service-title">Aplicaciones Web Full Stack</h3>
+      <p class="service-desc">Plataformas completas con panel admin, autenticación segura, gestión de datos y APIs REST. Desde la base de datos hasta la interfaz de usuario.</p>
+      <div class="service-tags">
+        <span class="service-tag">Next.js</span>
+        <span class="service-tag">Flask</span>
+        <span class="service-tag">PostgreSQL</span>
+        <span class="service-tag">Prisma</span>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.2s">
+      <div class="service-icon"><i class='bx bx-bar-chart-alt-2'></i></div>
+      <h3 class="service-title">Dashboards & Automatización</h3>
+      <p class="service-desc">Herramientas de gestión en Excel o web con automatización real. Reportes automáticos, KPIs dinámicos y flujos sin intervención manual.</p>
+      <div class="service-tags">
+        <span class="service-tag">Excel avanzado</span>
+        <span class="service-tag">Apps Script</span>
+        <span class="service-tag">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.3s">
+      <div class="service-icon"><i class='bx bx-store-alt'></i></div>
+      <h3 class="service-title">Plataformas con Panel Admin</h3>
+      <p class="service-desc">Sistemas con login seguro, gestión de inventario, subida de imágenes, filtros de búsqueda y todo lo que necesitas para operar tu negocio desde la web.</p>
+      <div class="service-tags">
+        <span class="service-tag">JWT / Auth</span>
+        <span class="service-tag">Cloudinary</span>
+        <span class="service-tag">SQLAlchemy</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ══════════════════════════════════════════════════ -->
+<div id="projects">
+  <div class="projects-inner">
+    <div class="projects-header">
+      <div>
+        <span class="section-tag reveal">Proyectos</span>
+        <h2 class="section-title reveal">Casos que demuestran impacto</h2>
+        <p class="section-sub reveal" style="font-size:.95rem">No solo desarrollo sitios. Construyo herramientas que ayudan a vender, posicionar y escalar negocios reales.</p>
+      </div>
+      <div class="portfolio-filter reveal">
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="fullstack">Full Stack</button>
+        <button class="filter-btn" data-filter="flask">Flask / Backend</button>
+        <button class="filter-btn" data-filter="web">Frontend</button>
+        <button class="filter-btn" data-filter="tools">Herramientas</button>
+      </div>
+    </div>
+
+    <div class="portfolio-grid">
+
+      <!-- VoltRide — destacado -->
+      <div class="project-card reveal" data-cat="fullstack">
+        <div class="project-thumb">
+          <img src="voltride.png" alt="VoltRide" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Producción · Full Stack completo</div>
+          <span class="project-tag">Next.js · Express · PostgreSQL · Prisma · 2026</span>
+          <h3 class="project-title">VoltRide</h3>
+          <p class="project-desc">Plataforma de producción para concesionaria de triciclos eléctricos. Panel admin, catálogo con filtros, gestión de pedidos, imágenes en Cloudinary, JWT con refresh tokens y PWA instalable.</p>
+          <div class="project-tech">
+            <span class="tech-tag">Next.js 14</span><span class="tech-tag">Express</span>
+            <span class="tech-tag">PostgreSQL</span><span class="tech-tag">Prisma</span>
+            <span class="tech-tag">Cloudinary</span><span class="tech-tag">JWT</span><span class="tech-tag">PWA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AutoDealer -->
+      <div class="project-card reveal" style="transition-delay:.08s" data-cat="flask">
+        <div class="project-thumb">
+          <img src="autodealer.png" alt="AutoDealer Pro" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Panel admin + catálogo completo</div>
+          <span class="project-tag">Flask · Python · SQLite · 2024</span>
+          <h3 class="project-title">AutoDealer Pro</h3>
+          <p class="project-desc">Plataforma de concesionaria con catálogo de vehículos, panel admin con login seguro, gestión de inventario, filtros de búsqueda y subida de imágenes.</p>
+          <div class="project-tech">
+            <span class="tech-tag">Python</span><span class="tech-tag">Flask</span>
+            <span class="tech-tag">SQLite</span><span class="tech-tag">Jinja2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VistaMar -->
+      <div class="project-card reveal" style="transition-delay:.16s" data-cat="flask">
+        <div class="project-thumb">
+          <img src="vistamar.png" alt="VistaMar Residences" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Captura y gestión de leads</div>
+          <span class="project-tag">Flask · SQLAlchemy · API REST · 2024</span>
+          <h3 class="project-title">VistaMar Residences</h3>
+          <p class="project-desc">Landing inmobiliaria con backend Flask para captura y gestión de leads. API REST, validaciones server-side y dashboard de prospectos.</p>
+          <div class="project-tech">
+            <span class="tech-tag">Flask</span><span class="tech-tag">SQLAlchemy</span>
+            <span class="tech-tag">Python</span><span class="tech-tag">API REST</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terra -->
+      <div class="project-card reveal" style="transition-delay:.24s" data-cat="web">
+        <div class="project-thumb">
+          <img src="terra.png" alt="Terra Constructora" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Cotizador + simulador hipotecario</div>
+          <span class="project-tag">HTML · CSS · Vanilla JS · 2024</span>
+          <h3 class="project-title">Terra Constructora</h3>
+          <p class="project-desc">Sitio premium con cotizador dinámico, simulador hipotecario, catálogo filtrable, tour virtual 360° y captación de leads. 100% Vanilla JS con arquitectura OOP.</p>
+          <div class="project-tech">
+            <span class="tech-tag">HTML/CSS</span><span class="tech-tag">Vanilla JS</span>
+            <span class="tech-tag">OOP</span><span class="tech-tag">Canvas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arken -->
+      <div class="project-card reveal" style="transition-delay:.32s" data-cat="web">
+        <div class="project-thumb">
+          <img src="arken.png" alt="Arken Residences" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Diseño de lujo · Conversión editorial</div>
+          <span class="project-tag">Frontend Premium · 2024</span>
+          <h3 class="project-title">Arken Residences</h3>
+          <p class="project-desc">Landing de lujo para proyecto inmobiliario exclusivo. Diseño editorial dark, tipografía premium, animaciones de scroll y galería interactiva.</p>
+          <div class="project-tech">
+            <span class="tech-tag">HTML/CSS</span><span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">Animaciones CSS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Excel -->
+      <div class="project-card reveal" style="transition-delay:.4s" data-cat="tools">
+        <div class="project-thumb">
+          <img src="dashboard.png" alt="Dashboard Empresarial" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Sin costos de licencias externas</div>
+          <span class="project-tag">Excel · Apps Script · 2023</span>
+          <h3 class="project-title">Dashboard Empresarial</h3>
+          <p class="project-desc">Sistema de gestión completo en Excel con Google Apps Script: reportes automáticos, KPIs dinámicos y automatización de flujos sin necesidad de herramientas externas.</p>
+          <div class="project-tech">
+            <span class="tech-tag">Excel</span><span class="tech-tag">Apps Script</span>
+            <span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mudra -->
+      <div class="project-card reveal" style="transition-delay:.48s" data-cat="web">
+        <div class="project-thumb">
+          <img src="mudra.png" alt="Mudra Portfolio" />
+          <div class="project-overlay">
+            <a href="#contact" class="overlay-btn"><i class='bx bx-info-circle'></i> Saber más</a>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-result"><i class='bx bx-trending-up'></i> Diseño editorial · Totalmente responsivo</div>
+          <span class="project-tag">HTML · CSS · Vanilla JS · 2026</span>
+          <h3 class="project-title">Mudra — Portfolio de Modelo</h3>
+          <p class="project-desc">Portfolio profesional para modelo de moda con diseño editorial dark, efecto de tipeo, navegación sticky con blur y secciones de servicios, logros y contacto.</p>
+          <div class="project-tech">
+            <span class="tech-tag">HTML/CSS</span><span class="tech-tag">Vanilla JS</span>
+            <span class="tech-tag">Animaciones CSS</span><span class="tech-tag">Editorial</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SKILLS ════════════════════════════════════════════════════ -->
+<section id="skills">
+  <span class="section-tag reveal">Stack</span>
+  <h2 class="section-title reveal">Tecnologías que domino</h2>
+  <div class="skills-grid">
+
+    <!-- HTML + CSS + JS -->
+    <div class="skill-card reveal" style="transition-delay:.00s">
+      <div class="skill-icons">
+        <img src="skills/html.svg"       alt="HTML"       class="skill-icon-img" />
+        <img src="skills/css.svg"        alt="CSS"        class="skill-icon-img" />
+        <img src="skills/javascript.svg" alt="JavaScript" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">HTML / CSS / JavaScript</span><span class="skill-pct">90%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="90"></div></div>
+    </div>
+
+    <!-- Python -->
+    <div class="skill-card reveal" style="transition-delay:.08s">
+      <div class="skill-icons">
+        <img src="skills/python.svg" alt="Python" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">Python / Flask</span><span class="skill-pct">85%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="85"></div></div>
+    </div>
+
+    <!-- Excel + Apps Script -->
+    <div class="skill-card reveal" style="transition-delay:.16s">
+      <div class="skill-icons">
+        <img src="skills/excel.svg"              alt="Excel"             class="skill-icon-img" />
+        <img src="skills/google-apps-script.svg" alt="Google Apps Script" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">Excel + Google Apps Script</span><span class="skill-pct">88%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="88"></div></div>
+    </div>
+
+    <!-- Next.js -->
+    <div class="skill-card reveal" style="transition-delay:.24s">
+      <div class="skill-icons">
+        <img src="skills/next.js.svg" alt="Next.js" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">Next.js 14 / App Router</span><span class="skill-pct">78%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="78"></div></div>
+    </div>
+
+    <!-- SQL -->
+    <div class="skill-card reveal" style="transition-delay:.32s">
+      <div class="skill-icons">
+        <img src="skills/sql.svg" alt="SQL" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">SQL · PostgreSQL · Prisma</span><span class="skill-pct">82%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="82"></div></div>
+    </div>
+
+    <!-- Seguridad Web -->
+    <div class="skill-card reveal" style="transition-delay:.40s">
+      <div class="skill-icons">
+        <img src="skills/Seguridad Web.svg" alt="Seguridad Web" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">Auth JWT · bcrypt · Seguridad Web</span><span class="skill-pct">80%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="80"></div></div>
+    </div>
+
+    <!-- TypeScript -->
+    <div class="skill-card reveal" style="transition-delay:.48s">
+      <div class="skill-icons">
+        <img src="skills/typescript.svg" alt="TypeScript" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">TypeScript</span><span class="skill-pct">75%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="75"></div></div>
+    </div>
+
+    <!-- Cloudinary -->
+    <div class="skill-card reveal" style="transition-delay:.56s">
+      <div class="skill-icons">
+        <img src="skills/Cloudinary.svg" alt="Cloudinary" class="skill-icon-img" />
+      </div>
+      <div class="skill-top"><span class="skill-name">Cloudinary · Deploy en la Nube</span><span class="skill-pct">77%</span></div>
+      <div class="skill-bar"><div class="skill-fill" data-pct="77"></div></div>
+    </div>
+
+  </div>
+  <div class="tools-row reveal">
+    <span class="tools-label">Herramientas & Entorno</span>
+    <span class="tool-chip">VS Code</span><span class="tool-chip">Git / GitHub</span>
+    <span class="tool-chip">Postman</span><span class="tool-chip">Docker</span>
+    <span class="tool-chip">Vercel</span><span class="tool-chip">Railway</span>
+    <span class="tool-chip">Render</span><span class="tool-chip">Neon (PostgreSQL)</span>
+    <span class="tool-chip">Cloudinary</span><span class="tool-chip">Prisma Studio</span>
+    <span class="tool-chip">Google Apps Script</span><span class="tool-chip">SQLAlchemy</span>
+    <span class="tool-chip">Tailwind CSS</span><span class="tool-chip">Bootstrap</span>
+    <span class="tool-chip">Zustand</span><span class="tool-chip">JWT / Refresh Tokens</span>
+    <span class="tool-chip">Express.js</span><span class="tool-chip">REST API</span>
+    <span class="tool-chip">PWA / Service Worker</span><span class="tool-chip">Jinja2</span>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ══════════════════════════════════════════════════════ -->
+<div id="about">
+  <div class="about-inner">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal-left">
+        <img src="img_1.png" alt="Richard Acosta" />
+        <div class="about-stats">
+          <div class="stat-box"><span class="num">12+</span><span class="lbl">Proyectos entregados</span></div>
+          <div class="stat-box"><span class="num">10+</span><span class="lbl">Clientes satisfechos</span></div>
+          <div class="stat-box"><span class="num">2</span><span class="lbl">Stacks dominados</span></div>
+          <div class="stat-box"><span class="num">100%</span><span class="lbl">Compromiso con el resultado</span></div>
+        </div>
+      </div>
+      <div class="about-text reveal-right">
+        <span class="section-tag">Sobre mí</span>
+        <h2 class="section-title">Código limpio,<br>resultados reales</h2>
+        <p>Soy desarrollador Full Stack con proyectos concretos en producción que lo demuestran. Me muevo igual de bien en el frontend que en el backend: si hay que diseñar una interfaz atractiva o construir una API desde cero, <strong>estoy en mi elemento</strong>.</p>
+        <p>También domino Excel avanzado y automatización con Google Apps Script, lo que me permite <strong>resolver problemas de negocio sin depender de herramientas externas costosas</strong>.</p>
+        <div class="about-info">
+          <div class="info-item"><span class="key">Nombre</span><span class="val">Richard Acosta</span></div>
+          <div class="info-item"><span class="key">Email</span><span class="val">codingcrow653@gmail.com</span></div>
+          <div class="info-item"><span class="key">Ubicación</span><span class="val">La Habana, Cuba</span></div>
+          <div class="info-item"><span class="key">Disponibilidad</span><span class="val">Freelance · Remote</span></div>
+          <div class="info-item"><span class="key">Idiomas</span><span class="val">Español · Inglés</span></div>
+          <div class="info-item"><span class="key">Especialidad</span><span class="val">Flask · Next.js · TypeScript</span></div>
+        </div>
+        <a href="#contact" class="btn-primary" style="width:fit-content">
+          <i class='bx bx-send'></i> Hablemos de tu proyecto
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONTACT ════════════════════════════════════════════════════ -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info reveal-left">
+      <span class="section-tag">Contacto</span>
+      <h2 class="section-title">¿Tu negocio necesita una web que realmente trabaje para ti?</h2>
+      <p>Hablemos sobre cómo convertir tu presencia digital en una <strong style="color:var(--white)">ventaja competitiva real</strong>. Sin rodeos, directo al punto.</p>
+      <div class="contact-links">
+        <a href="mailto:codingcrow653@gmail.com" class="contact-link">
+          <i class='bx bx-envelope'></i> codingcrow653@gmail.com
+        </a>
+        <a href="https://wa.me/+5353169943" target="_blank" class="contact-link">
+          <i class='bx bxl-whatsapp'></i> WhatsApp — respuesta rápida
+        </a>
+        <a href="https://www.linkedin.com/in/richard-acosta-485152404/" target="_blank" class="contact-link">
+          <i class='bx bxl-linkedin'></i> LinkedIn — conectemos
+        </a>
+        <a href="https://x.com/codingcrow653" target="_blank" class="contact-link">
+          <i class='bx bxl-twitter'></i> X / Twitter
+        </a>
+        <a href="https://github.com/DarkCrow653" target="_blank" class="contact-link">
+          <i class='bx bxl-github'></i> GitHub — ve mi código
+        </a>
+        <a href="https://www.instagram.com/codingcrow653/" target="_blank" class="contact-link">
+          <i class='bx bxl-instagram'></i> Instagram
+        </a>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" name="nombre" placeholder="Tu nombre" required />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="tu@email.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>¿Qué necesitas?</label>
+          <input type="text" name="asunto" placeholder="Landing page, plataforma web, dashboard..." />
+        </div>
+        <div class="form-group">
+          <label>Cuéntame más</label>
+          <textarea rows="5" name="mensaje" placeholder="Describe tu proyecto, tu negocio y qué problema quieres resolver..." required></textarea>
+        </div>
+        <div id="formMsg" style="display:none; padding:.7rem 1rem; border-radius:8px; font-size:.9rem; font-weight:600; margin-bottom:.5rem;"></div>
+        <button type="submit" class="form-submit" id="submitBtn">
+          <i class='bx bx-send'></i> Agendar conversación
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Richard<span>.dev</span></div>
+  <span class="footer-copy">© 2026 Richard Acosta — Full Stack Developer · Soluciones que generan resultados</span>
+  <div class="footer-social">
+    <a href="https://github.com/DarkCrow653"                                    target="_blank"><i class='bx bxl-github'></i></a>
+    <a href="https://www.linkedin.com/in/richard-acosta-485152404/"             target="_blank"><i class='bx bxl-linkedin'></i></a>
+    <a href="https://x.com/codingcrow653"                                       target="_blank"><i class='bx bxl-twitter'></i></a>
+    <a href="https://www.instagram.com/codingcrow653/"                          target="_blank"><i class='bx bxl-instagram'></i></a>
+    <a href="https://wa.me/+5353169943"                                         target="_blank"><i class='bx bxl-whatsapp'></i></a>
+  </div>
+</footer>
+
+<script>
+  // ── LOADER
+  window.addEventListener('load', () => setTimeout(() => document.getElementById('loader').classList.add('hide'), 1800));
+
+  // ── PARTICLES
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+    pc.appendChild(p);
+  }
+
+  // ── TYPING EFFECT
+  const phrases = [
+    'Creo experiencias web que convierten visitantes en clientes.',
+    'Desarrollo soluciones digitales para negocios en crecimiento.',
+    'Transformo ideas en productos escalables y rentables.',
+    'Full Stack: Flask · Next.js · PostgreSQL · TypeScript.',
+    'Diseño tecnología con impacto real.'
+  ];
+  let pi = 0, ci = 0, del = false;
+  const typedEl = document.getElementById('typedText');
+  function type() {
+    const cur = phrases[pi];
+    const cursor = '<span class="typed-cursor"></span>';
+    if (!del) {
+      ci++;
+      typedEl.innerHTML = cur.substring(0, ci) + cursor;
+      if (ci === cur.length) { del = true; setTimeout(type, 1800); return; }
+    } else {
+      ci--;
+      typedEl.innerHTML = cur.substring(0, ci) + cursor;
+      if (ci < 0) { del = false; ci = 0; pi = (pi + 1) % phrases.length; }
+    }
+    setTimeout(type, del ? 35 : 65);
+  }
+  setTimeout(type, 2100);
+
+  // ── SCROLL REVEAL + SKILL BARS
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        const bar = e.target.querySelector('.skill-fill');
+        if (bar) bar.style.width = bar.dataset.pct + '%';
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => obs.observe(el));
+
+  // ── FILTER
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.project-card').forEach(c => {
+        c.style.display = (f === 'all' || c.dataset.cat === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── MOBILE MENU
+  document.getElementById('menuIcon').addEventListener('click', () => {
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+
+  // ── ACTIVE NAV
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    ['home','services','projects','skills','about','contact'].forEach(id => {
+      const s = document.getElementById(id);
+      if (s && window.scrollY >= s.offsetTop - 220) cur = id;
+    });
+    document.querySelectorAll('nav ul li a').forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+    });
+  });
+
+  // ── CONTACT FORM
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('formMsg');
+    const form = e.target;
+    const orig = btn.innerHTML;
+    const FORMSPREE_ID = 'xeepolqp';
+
+    btn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Enviando...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        msg.style.cssText = 'display:block;background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.3);color:#3FB950;padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-weight:600;margin-bottom:.5rem';
+        msg.innerHTML = '<i class="bx bx-check-circle"></i> ¡Mensaje enviado! Te responderé pronto.';
+        btn.innerHTML = '<i class="bx bx-check-circle"></i> ¡Enviado!';
+        btn.style.background = '#3FB950';
+        form.reset();
+        setTimeout(() => { msg.style.display='none'; btn.innerHTML=orig; btn.style.background=''; btn.disabled=false; }, 5000);
+      } else { throw new Error(); }
+    } catch {
+      msg.style.cssText = 'display:block;background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:#f85149;padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-weight:600;margin-bottom:.5rem';
+      msg.innerHTML = '<i class="bx bx-error-circle"></i> Error al enviar. Escríbeme a codingcrow653@gmail.com';
+      btn.innerHTML = orig; btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
